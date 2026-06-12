@@ -48,11 +48,9 @@ define_distro_actions() {
         install_packages() {
             local packages
             packages=(
-                locales fcitx-mozc task-japanese-desktop exfat-fuse
-                wget ffmpeg ruby-full python3 python3-pip
-                git xinput tlp tlp-rdw gparted qdirstat meld curl fuse3
+                exfat-fuse wget ffmpeg wget
+                xinput tlp tlp-rdw gparted meld curl
             )
-            show $SUDO apt-get install -y locales
             show $SUDO apt-get install -y "${packages[@]}"
         }
     elif available dnf; then
@@ -62,8 +60,8 @@ define_distro_actions() {
             local packages
             packages=(
                 glibc-langpack-ja fcitx5-mozc google-noto-cjk-fonts
-                exfat-utils wget ffmpeg ruby python3 python3-pip
-                git tlp gparted meld curl fuse3
+                exfat-utils wget ffmpeg
+                tlp gparted meld curl
             )
             show $SUDO dnf install -y "${packages[@]}"
         }
@@ -72,7 +70,7 @@ define_distro_actions() {
         update_system()    { show $SUDO yum update -y; }
         install_packages() {
             local packages
-            packages=(langpacks-ja fcitx-mozc vlgothic-p-fonts exfat-utils wget ffmpeg ruby python3 python3-pip git tlp gparted meld curl fuse3)
+            packages=(langpacks-ja fcitx-mozc vlgothic-p-fonts exfat-utils wget ffmpeg tlp gparted meld curl)
             show $SUDO yum install -y "${packages[@]}"
         }
     elif available pacman; then
@@ -80,7 +78,7 @@ define_distro_actions() {
         update_system()    { show $SUDO pacman -Syu --noconfirm; }
         install_packages() {
             local packages
-            packages=(fcitx5-mozc noto-fonts-cjk exfat-utils wget ffmpeg ruby python python-pip git tlp gparted meld curl fuse3)
+            packages=(fcitx5-mozc noto-fonts-cjk exfat-utils wget ffmpeg tlp gparted meld curl)
             show $SUDO pacman -S --noconfirm "${packages[@]}"
         }
     elif available zypper; then
@@ -88,7 +86,7 @@ define_distro_actions() {
         update_system()    { show $SUDO zypper refresh && show $SUDO zypper update -y; }
         install_packages() {
             local packages
-            packages=(glibc-locale fcitx-mozc noto-sans-cjk-jp-fonts exfat-utils wget ffmpeg ruby python3 python3-pip git tlp gparted meld curl fuse3)
+            packages=(glibc-locale fcitx-mozc noto-sans-cjk-jp-fonts exfat-utils wget ffmpeg tlp gparted meld curl)
             show $SUDO zypper install -y "${packages[@]}"
         }
     else
@@ -184,30 +182,6 @@ main() {
         curl https://rclone.org/install.sh | $SUDO bash
     else
         echo "警告: rcloneのインストールにcurlが必要"
-    fi
-
-    step "Narou.rbのインストール"
-    show $SUDO gem install narou
-
-    step "Narou.rbの互換性設定（tilt バージョン調整）"
-    show $SUDO gem install tilt -v 2.4.0
-    show $SUDO gem uninstall tilt -v 2.6.1 || true
-
-    step "Narou.rbの設定ファイル（yaml）を配置"
-    local config_src_dir="$HOME/linux-startP"
-    local target_dir="/var/lib/gems/3.1.0/gems/narou-3.9.1/webnovel/"
-    if [ ! -d "$config_src_dir" ]; then
-        echo "警告: 設定ファイル元 $config_src_dir 不在、コピーせず"
-    elif [ ! -d "$target_dir" ]; then
-        echo "警告: Narou.rbインストール先 $target_dir 不在"
-    else
-        for yamlfile in novel18.syosetu.com.yaml ncode.syosetu.com.yaml; do
-            if [ -f "$config_src_dir/$yamlfile" ]; then
-                show $SUDO cp "$config_src_dir/$yamlfile" "$target_dir"
-            else
-                echo "警告: $config_src_dir/$yamlfile 不在"
-            fi
-        done
     fi
 
     step "TLP (省電力) サービスの開始"
